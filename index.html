@@ -1,0 +1,137 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1F2A"><title>SUPER HUB (معاينة)</title>
+<style>
+:root{--bg:#0B1F2A;--card:#12303F;--acc:#2DD4BF;--mut:#9DB4C0;--warn:#F5B942}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,"Noto Kufi Arabic",Tahoma,sans-serif;min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:16px}h1{color:var(--acc);margin:0;font-size:24px}
+.row{display:flex;align-items:center;gap:8px}.sp{flex:1}.card{background:var(--card);border-radius:18px;padding:14px;margin:8px 0}
+.tile{background:var(--card);border-radius:18px;padding:10px 4px;text-align:center;height:100px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;font-size:12px}
+.tile .i{font-size:28px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+input,select,textarea,button{font:inherit;color:#fff}input,select,textarea{background:#0e2733;border:1px solid #2b4c5c;border-radius:14px;padding:12px;width:100%}
+button{background:var(--card);border:0;border-radius:12px;padding:12px;cursor:pointer}button.p{background:var(--acc);color:var(--bg);font-weight:700}
+.mut{color:var(--mut);font-size:12px}.warn{color:var(--warn)}.big{font-size:30px;color:var(--acc)}
+.chip{font-size:11px;background:#f5b94226;color:var(--warn);border-radius:8px;padding:2px 8px;display:inline-block}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.keys button{height:54px;font-size:20px}.keys .o{background:var(--acc);color:var(--bg)}
+.msg{padding:10px 12px;border-radius:14px;margin:6px 0;max-width:85%}.u{background:#2dd4bf33}.a{background:var(--card);margin-inline-start:auto}
+.banner{background:#f5b94222;border:1px solid #f5b94266;border-radius:12px;padding:8px 10px;font-size:12px;margin:8px 0}
+.res{cursor:pointer;display:flex;gap:12px;align-items:center}.res b{display:block}
+.back{font-size:24px;cursor:pointer;padding:6px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style></head><body><div id="app"></div><script src="qrcode.js"></script><script>
+const $=s=>document.querySelector(s);let lang=localStorage.getItem('lang')||'ar',st=[['home','']];
+const T=(a,e)=>lang==='ar'?a:e;
+const norm=s=>s.toLowerCase().replace(/[\u0617-\u061A\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
+const tools={
+calc:{i:'🧮',ar:'الآلة الحاسبة',en:'Calculator',k:['حاسبة','حساب','calculator','calc','جمع','ضرب'],da:'حاسبة علمية بالتعبيرات',de:'Scientific expression calculator'},
+units:{i:'📏',ar:'محول الوحدات',en:'Unit converter',k:['وحدات','تحويل','طول','وزن','حرارة','units','convert'],da:'طول ووزن وحرارة ومساحة وحجم وسرعة',de:'Length, weight, temperature, area, volume, speed'},
+qr:{i:'▦',ar:'مولّد QR',en:'QR generator',k:['qr','كيو ار','باركود','رمز'],da:'حوّل أي نص أو رابط إلى رمز QR',de:'Turn text or a link into a QR code'},
+weather:{i:'⛅',ar:'الطقس',en:'Weather',k:['طقس','weather','مطر','جو'],da:'طقس أي مدينة (Open-Meteo)',de:'Weather for any city (Open-Meteo)'},
+currency:{i:'💱',ar:'العملات',en:'Currency',k:['عملات','دولار','جنيه','يورو','currency','صرف','سعر'],da:'تحويل العملات (ExchangeRate-API)',de:'Currency converter (ExchangeRate-API)'},
+translate:{i:'🌐',ar:'ترجمة النصوص',en:'Text translation',k:['ترجمة','ترجم','translate','translation'],da:'ترجمة على الجهاز (تطبيق الأندرويد فقط)',de:'On-device translation (Android app only)',na:1},
+assistant:{i:'✨',ar:'المساعد الذكي',en:'Smart assistant',k:['مساعد','ذكاء','اسأل','assistant','ai','gemini'],da:'اكتب طلبك والمساعد يوجّهك أو يجاوب',de:'Describe what you need; it routes you or answers'},
+settings:{i:'🔒',ar:'الإعدادات والخصوصية',en:'Settings & privacy',k:['اعدادات','خصوصية','صلاحيات','settings','privacy','permissions','لغة'],da:'اللغة، الذكاء الاصطناعي، البيانات',de:'Language, AI, data'}};
+const hubs=[
+{id:'search',i:'✨',ar:'البحث والمساعد',en:'Search & assistant',k:['بحث','search'],t:['assistant']},
+{id:'tools',i:'🧰',ar:'أدوات يومية',en:'Daily tools',k:['ادوات','tools'],t:['calc','units','qr','weather','currency'],s:[['Open-Meteo','أقل من 10,000 طلب/يوم، غير تجاري، اذكر المصدر','<10,000 calls/day, non-commercial, attribution','مجاني','Free'],['ExchangeRate-API (open access)','تحديث يومي، يتطلب ذكر المصدر','Daily updates, attribution','مجاني','Free']]},
+{id:'translate',i:'🌐',ar:'الترجمة',en:'Translation',k:['ترجمة','translate'],t:['translate'],pa:'قادم: ترجمة الصور والـ PDF وملفات .srt',pe:'Next: image OCR, PDF and .srt translation'},
+{id:'ai',i:'🤖',ar:'مركز الذكاء الاصطناعي',en:'AI center',k:['ذكاء','ai','كتابة','تلخيص','شرح'],t:[],pa:'كتابة وتلخيص وشرح وتحليل ملفات وصور عبر Gemini. المساعد الحالي يغطي الأسئلة والتوجيه.',pe:'Writing, summaries, file and image analysis via Gemini. Today the assistant covers Q&A and routing.'},
+{id:'browser',i:'🧭',ar:'المتصفح',en:'Browser',k:['متصفح','browser','موقع'],t:[],pa:'المرحلة التالية: متصفح WebView مع تبويبات وسجل',pe:'Next phase: WebView browser with tabs and history'},
+{id:'entertain',i:'🎬',ar:'الترفيه',en:'Entertainment',k:['افلام','مسلسلات','انمي','رياضة','ترفيه','movies'],t:[],pa:'المرحلة التالية: TMDB وAniList وfootball-data.org، مصادر قانونية فقط',pe:'Next: TMDB, AniList, football-data.org, legal sources only'},
+{id:'downloads',i:'📥',ar:'التحميلات والملفات',en:'Downloads & files',k:['تحميل','ملفات','مشغل','downloads','files'],t:[],pa:'المرحلة التالية: مدير تحميلات للروابط المباشرة ومشغل Media3',pe:'Next: direct-link download manager and Media3 player'},
+{id:'study',i:'📚',ar:'الدراسة والكتب',en:'Study & books',k:['دراسة','كتب','ملاحظات','اختبار','study'],t:[],pa:'المرحلة التالية: ملاحظات وبطاقات ومكتبة كتب حرة',pe:'Next: notes, flashcards, open-books library'},
+{id:'create',i:'🎨',ar:'صناعة المحتوى',en:'Content creation',k:['تصميم','تحرير','صور','فيديو','design'],t:[],pa:'المرحلة التالية: تحرير صور وفيديو أساسي',pe:'Next: basic photo and video editing'},
+{id:'prod',i:'✅',ar:'الإنتاجية',en:'Productivity',k:['مهام','تقويم','tasks','calendar','todo'],t:[],pa:'المرحلة التالية: مهام وتذكيرات محلية',pe:'Next: local tasks and reminders'},
+{id:'fit',i:'💪',ar:'الرياضة واللياقة',en:'Fitness',k:['لياقة','تمارين','fitness','workout'],t:[],pa:'المرحلة التالية: تمارين wger وسجل تدريب',pe:'Next: wger exercises and workout log'},
+{id:'short',i:'🚀',ar:'الاختصارات',en:'Shortcuts',k:['اختصارات','shortcuts','تطبيقات'],t:[],pa:'المرحلة التالية: فتح تطبيقات وخدمات خارجية',pe:'Next: open external apps and services'},
+{id:'priv',i:'🛡️',ar:'الخصوصية والأمان',en:'Privacy & security',k:['خصوصية','امان','privacy','security'],t:['settings']}];
+function search(q){const n=norm(q);if(!n)return[];const w=n.split(/\s+/).filter(x=>x.length>1);
+const sc=a=>{let b=0;for(const x of a.map(norm)){let s=x===n?100:x.startsWith(n)?80:x.includes(n)?60:(w.length&&w.some(y=>x.includes(y)))?40:(x.length>2&&n.includes(x))?50:0;if(s>b)b=s}return b};
+const o=[];for(const[id,t]of Object.entries(tools)){const s=Math.max(sc([t.ar,t.en])+5,sc(t.k));if(s>5)o.push({tool:id,s})}
+for(const h of hubs){const s=Math.max(sc([h.ar,h.en]),sc(h.k)-5);if(s>0)o.push({hub:h.id,s})}return o.sort((a,b)=>b.s-a.s)}
+// calculator
+function calc(src){let s=src.replace(/×/g,'*').replace(/÷/g,'/').replace(/٫/g,'.').replace(/,/g,'.').replace(/−/g,'-').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\s/g,'');let i=0;const pk=()=>s[i]||'';
+const ex=()=>{let v=tm();while(pk()==='+'||pk()==='-'){const o=s[i++],r=tm();v=o==='+'?v+r:v-r}return v};
+const tm=()=>{let v=pw();while(pk()==='*'||pk()==='/'){const o=s[i++],r=pw();if(o==='/'&&r===0)throw 0;v=o==='*'?v*r:v/r}return v};
+const pw=()=>{const b=un();if(pk()==='^'){i++;return Math.pow(b,pw())}return b};
+const un=()=>{if(pk()==='-'){i++;return-un()}if(pk()==='+'){i++;return un()}let v=at();while(pk()==='%'){i++;v/=100}return v};
+const at=()=>{if(pk()==='('){i++;const v=ex();if(pk()!==')')throw 0;i++;return v}
+if(/[0-9.]/.test(pk())){const st=i;while(/[0-9.]/.test(pk()))i++;return parseFloat(s.slice(st,i))}
+const st=i;while(/[a-z]/i.test(pk()))i++;const nm=s.slice(st,i).toLowerCase();if(!nm)throw 0;if(nm==='pi')return Math.PI;if(nm==='e')return Math.E;
+if(pk()!=='(')throw 0;i++;const a=ex();if(pk()!==')')throw 0;i++;const r=Math.PI/180;
+const f={sqrt:Math.sqrt,sin:x=>Math.sin(x*r),cos:x=>Math.cos(x*r),tan:x=>Math.tan(x*r),log:Math.log10,ln:Math.log,abs:Math.abs}[nm];if(!f)throw 0;return f(a)};
+const v=ex();if(i!==s.length)throw 0;return v}
+const fmt=d=>!isFinite(d)?'—':Number.isInteger(d)&&Math.abs(d)<1e15?String(d):String(parseFloat(d.toPrecision(12)));
+const isExpr=q=>{if(q.length<3||!/[+\-*\/×÷^%]/.test(q)||!/\d/.test(q))return false;try{calc(q);return true}catch(e){return false}};
+const UN=[['len','الطول','Length',[['m','متر',1],['km','كيلومتر',1000],['cm','سنتيمتر',.01],['mm','ملليمتر',.001],['mi','ميل',1609.344],['ft','قدم',.3048],['in','بوصة',.0254],['yd','ياردة',.9144]]],
+['mass','الوزن','Mass',[['kg','كيلوجرام',1],['g','جرام',.001],['mg','ملليجرام',1e-6],['t','طن',1000],['lb','رطل',.45359237],['oz','أونصة',.028349523125]]],
+['area','المساحة','Area',[['m²','متر مربع',1],['km²','كم مربع',1e6],['ha','هكتار',1e4],['fed','فدان مصري',4200.833],['ac','إيكر',4046.8564224],['ft²','قدم مربع',.09290304]]],
+['vol','الحجم','Volume',[['L','لتر',1],['mL','ملليلتر',.001],['m³','متر مكعب',1000],['gal','جالون أمريكي',3.785411784],['cup','كوب أمريكي',.2365882365]]],
+['speed','السرعة','Speed',[['m/s','متر/ثانية',1],['km/h','كم/ساعة',1/3.6],['mph','ميل/ساعة',.44704],['kn','عقدة',.514444]]],
+['temp','الحرارة','Temperature',[['°C','مئوية',1],['°F','فهرنهايت',1],['K','كلفن',1]]]];
+function conv(c,f,t,v){if(c[0]==='temp'){const k=f===0?v:f===1?(v-32)*5/9:v-273.15;return t===0?k:t===1?k*9/5+32:k+273.15}return v*c[3][f][2]/c[3][t][2]}
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const go=(r,a='')=>{st.push([r,a]);render()};const back=()=>{if(st.length>1){st.pop();render()}};
+window.onpopstate=()=>back();history.replaceState({},'');
+function shell(t,body){return`<div class="row"><span class="back" onclick="back()">${lang==='ar'?'→':'←'}</span><h2 style="margin:0;font-size:20px">${t.i} ${T(t.ar,t.en)}</h2></div><div id="body">${body}</div>`}
+function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';const[r,a]=st[st.length-1];const A=$('#app');
+if(r==='home')return home(A);if(r==='hub')return hubV(A,a);const t=tools[r];A.innerHTML=shell(t,'');({calc:calc_,units,qr,weather,currency,translate:trV,assistant,settings}[r])(a)}
+function home(A){A.innerHTML=`<div class="row"><h1 class="sp">SUPER HUB</h1><span class="back" onclick="go('settings')">⚙️</span></div>
+<div class="banner">${T('معاينة ويب تجريبية. التطبيق الحقيقي APK للأندرويد. الترجمة ومعظم الأقسام غير متاحة هنا.','Web preview. The real app is an Android APK. Translation and most hubs are not available here.')}</div>
+<input id="q" placeholder="${T('ابحث في الأدوات والأقسام...','Search tools and hubs...')}" style="margin:8px 0"><div id="out"></div>`;
+const out=$('#out');const draw=()=>{const q=$('#q').value;if(!q.trim()){out.innerHTML=`<div class="card res" onclick="go('assistant')"><span style="font-size:30px">✨</span><div><b>${T('المساعد الذكي','Smart assistant')}</b><span class="mut">${T('قل ماذا تريد وهو يتصرف','Say what you need')}</span></div></div><div class="grid">${hubs.map(h=>`<div class="tile" onclick="go('hub','${h.id}')"><div class="i">${h.i}</div>${T(h.ar,h.en)}${h.t.length?'':`<span class="warn" style="font-size:10px">${T('قريبًا','Soon')}</span>`}</div>`).join('')}</div>`;return}
+let h='';if(isExpr(q))h+=`<div class="card res" onclick="go('calc')"><span style="font-size:24px">🧮</span><div><b>= ${fmt(calc(q))}</b><span class="mut">${T('نتيجة الحساب','Calculation')}</span></div></div>`;
+for(const x of search(q)){if(x.tool){const t=tools[x.tool];h+=`<div class="card res" data-go="${x.tool}"><span style="font-size:24px">${t.i}</span><div><b>${T(t.ar,t.en)}</b><span class="mut">${T(t.da,t.de)}</span></div></div>`}else{const hb=hubs.find(y=>y.id===x.hub);h+=`<div class="card res" onclick="go('hub','${hb.id}')"><span style="font-size:24px">${hb.i}</span><div><b>${T(hb.ar,hb.en)}</b><span class="mut">${hb.t.length?T('قسم','Hub'):T('قسم قادم','Hub (planned)')}</span></div></div>`}}
+h+=`<div class="card res" data-go="assistant"><span style="font-size:24px">✨</span><div><b>${T('اسأل المساعد: ','Ask the assistant: ')}${e(q)}</b></div></div>`;out.innerHTML=h;out.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>go(el.dataset.go,$('#q').value))};
+$('#q').oninput=draw;draw()}
+function hubV(A,id){const h=hubs.find(x=>x.id===id);let b=`<div class="row"><span class="back" onclick="back()">${lang==='ar'?'→':'←'}</span><h2 style="margin:0;font-size:20px">${h.i} ${T(h.ar,h.en)}</h2></div>`;
+for(const k of h.t){const t=tools[k];b+=`<div class="card res" onclick="go('${k}')"><span style="font-size:24px">${t.i}</span><div><b>${T(t.ar,t.en)}</b><span class="mut">${T(t.da,t.de)}</span></div></div>`}
+if(h.pa)b+=`<div class="card"><span class="chip">${T('لم يُبنَ بعد','Not built yet')}</span><p class="mut" style="font-size:14px">${T(h.pa,h.pe)}</p></div>`;
+if(h.s){b+=`<b style="color:var(--acc)">${T('الخدمات والحدود','Services and limits')}</b>`;for(const s of h.s)b+=`<div class="card"><b>${s[0]}</b><div class="mut">${T(s[1],s[2])}</div><div style="font-size:13px">${T('التكلفة: ','Cost: ')}${T(s[3],s[4])}</div></div>`}$('#app').innerHTML=b}
+
+window.calcKeys=['C','(',')','÷','7','8','9','×','4','5','6','-','1','2','3','+','0','.','%','⌫'];
+function calc_(){const B=$('#body');let ex='';B.innerHTML=`<input id="ce" dir="ltr" style="font-size:24px;margin-top:10px" placeholder="2+2*3, sqrt(16), sin(30)"><div id="cr" class="big" style="margin:8px 0"></div><div class="keys">${calcKeys.map(k=>`<button class="${'÷×-+'.includes(k)?'o':''}" data-k="${k}">${k}</button>`).join('')}</div><p class="mut">${T('الدوال: sqrt sin cos tan log ln abs pi e ^ (الزوايا بالدرجات)','Functions: sqrt sin cos tan log ln abs pi e ^ (degrees)')}</p>`;
+const ce=$('#ce'),cr=$('#cr');const upd=()=>{if(!ce.value.trim()){cr.textContent=T('اكتب تعبيرًا صحيحًا','Enter a valid expression');cr.style.color='var(--mut)';return}try{cr.textContent='= '+fmt(calc(ce.value));cr.style.color=''}catch(e){cr.textContent=T('اكتب تعبيرًا صحيحًا','Enter a valid expression');cr.style.color='var(--mut)'}};
+ce.oninput=upd;B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;ce.value=k==='C'?'':k==='⌫'?ce.value.slice(0,-1):ce.value+k;upd()});upd()}
+function units(){const B=$('#body');let ci=0,f=0,t=1;const draw=()=>{const c=UN[ci];const opt=(i)=>c[3].map((u,j)=>`<option value="${j}"${j===i?' selected':''}>${u[0]} - ${lang==='ar'?u[1]:u[0]}</option>`).join('');
+B.innerHTML=`<select id="uc" style="margin:10px 0">${UN.map((x,i)=>`<option value="${i}"${i===ci?' selected':''}>${T(x[1],x[2])}</option>`).join('')}</select><input id="uv" type="number" inputmode="decimal" value="${window._uv??1}"><div class="two" style="margin:8px 0"><select id="uf">${opt(f)}</select><select id="ut">${opt(t)}</select></div><div id="uo" class="big"></div>${c[0]==='area'?`<p class="mut">${T('الفدان المصري = 4200.833 م² تقريبًا','Egyptian feddan ≈ 4200.833 m²')}</p>`:''}`;
+const upd=()=>{window._uv=$('#uv').value;const v=parseFloat($('#uv').value);$('#uo').textContent=isNaN(v)?T('اكتب رقمًا','Enter a number'):fmt(conv(c,f,t,v))+' '+c[3][t][0]};
+$('#uc').onchange=ev=>{ci=+ev.target.value;f=0;t=1;draw()};$('#uf').onchange=ev=>{f=+ev.target.value;upd()};$('#ut').onchange=ev=>{t=+ev.target.value;upd()};$('#uv').oninput=upd;upd()};draw()}
+function qr(pre){const B=$('#body');B.innerHTML=`<input id="qt" style="margin:10px 0" placeholder="${T('نص أو رابط','Text or link')}" value="${e(pre)}"><div style="text-align:center"><div id="qi" style="background:#fff;display:inline-block;padding:12px;border-radius:8px"></div></div><p class="mut">${T('يُولَّد على جهازك بدون إنترنت','Generated on your device, offline')}</p>`;
+const d=()=>{const v=$('#qt').value;if(!v){$('#qi').innerHTML='';$('#qi').style.display='none';return}$('#qi').style.display='inline-block';try{const q=qrcode(0,'M');q.addData(v);q.make();$('#qi').innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});const s=$('#qi svg');s.style.width='260px';s.style.height='260px'}catch(x){$('#qi').textContent=T('النص طويل جدًا','Text too long')}};$('#qt').oninput=d;d()}
+const WD=c=>({0:['صافي ☀️','Clear ☀️'],1:['غائم جزئيًا ⛅','Partly cloudy ⛅'],2:['غائم جزئيًا ⛅','Partly cloudy ⛅'],3:['غائم ☁️','Overcast ☁️'],45:['ضباب 🌫️','Fog 🌫️'],48:['ضباب 🌫️','Fog 🌫️']}[c]||(c>=51&&c<=57?['رذاذ 🌦️','Drizzle 🌦️']:(c>=61&&c<=67)||(c>=80&&c<=82)?['مطر 🌧️','Rain 🌧️']:(c>=71&&c<=77)||c===85||c===86?['ثلج ❄️','Snow ❄️']:c>=95?['عاصفة رعدية ⛈️','Thunderstorm ⛈️']:['—','—']))[lang==='ar'?0:1];
+function weather(pre){const B=$('#body');const saved=JSON.parse(localStorage.getItem('city')||'null');B.innerHTML=`<div class="row" style="margin:10px 0"><input id="wq" placeholder="${T('اسم المدينة','City name')}" value="${e(saved?saved.n:pre)}"><button class="p" id="wg">${T('بحث','Go')}</button></div><div id="wo"></div><p class="mut">${T('بيانات الطقس: Open-Meteo.com (CC BY 4.0)','Weather data: Open-Meteo.com (CC BY 4.0)')}</p>`;
+const load=async(n,la,lo)=>{const o=$('#wo');o.innerHTML='…';try{const r=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`)).json();const c=r.current,d=r.daily;localStorage.setItem('city',JSON.stringify({n,la,lo}));
+o.innerHTML=`<div class="card"><div class="mut">${e(n)}</div><div style="font-size:48px;font-weight:700;color:var(--acc)">${Math.round(c.temperature_2m)}°C</div><div style="font-size:18px">${WD(c.weather_code)}</div><div class="mut">${T(`الإحساس ${Math.round(c.apparent_temperature)}° | الرطوبة ${c.relative_humidity_2m}% | الرياح ${c.wind_speed_10m} كم/س`,`Feels ${Math.round(c.apparent_temperature)}° | Humidity ${c.relative_humidity_2m}% | Wind ${c.wind_speed_10m} km/h`)}</div></div>`+d.time.map((x,i)=>`<div class="row" style="padding:4px 0"><span class="sp">${x}</span><span>${Math.round(d.temperature_2m_min[i])}° / ${Math.round(d.temperature_2m_max[i])}°</span></div>`).join('')}catch(x){o.innerHTML=`<span class="warn">${T('تعذر تحميل الطقس. تأكد من الإنترنت.','Could not load weather. Check your connection.')}</span>`}};
+const search_=async()=>{const q=$('#wq').value.trim();if(!q)return;$('#wo').innerHTML='…';try{const r=await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=${lang}&name=${encodeURIComponent(q)}`)).json();const g=r.results&&r.results[0];if(!g){$('#wo').innerHTML=`<span class="warn">${T('المدينة غير موجودة','City not found')}</span>`;return}load(g.name+', '+(g.country||''),g.latitude,g.longitude)}catch(x){$('#wo').innerHTML=`<span class="warn">${T('تعذر البحث. تأكد من الإنترنت.','Search failed. Check your connection.')}</span>`}};
+$('#wg').onclick=search_;$('#wq').onkeydown=ev=>{if(ev.key==='Enter')search_()};if(saved)load(saved.n,saved.la,saved.lo);else if(pre)search_()}
+const CC=['USD','EGP','EUR','GBP','SAR','AED','KWD','QAR','TRY','JPY','CNY','INR','CAD','AUD','CHF','RUB'];
+async function currency(){const B=$('#body');B.innerHTML='…';let R=null,src='';try{const at=+localStorage.getItem('fx_at')||0,c=localStorage.getItem('fx');if(c&&Date.now()-at<432e5){R=JSON.parse(c);src='cache'}else{const j=await(await fetch('https://open.er-api.com/v6/latest/USD')).json();if(j.result!=='success')throw 0;R=j.rates;localStorage.setItem('fx',JSON.stringify(R));localStorage.setItem('fx_at',Date.now());src='live'}}catch(x){B.innerHTML=`<p class="warn">${T('تعذر تحميل الأسعار. تأكد من الإنترنت.','Could not load rates. Check your connection.')}</p>`;return}
+const o=(i)=>CC.map((c,j)=>`<option value="${j}"${j===i?' selected':''}>${c}</option>`).join('');B.innerHTML=`<input id="ca" type="number" inputmode="decimal" value="100" style="margin:10px 0"><div class="two"><select id="cf">${o(0)}</select><select id="ct">${o(1)}</select></div><div id="co" class="big" style="margin:10px 0"></div><p class="mut">${T('هذا سعر مرجعي يتحدث مرة يوميًا، وليس سعر السوق الموازي أو البنوك.','Reference rate updated daily, not a bank or parallel-market rate.')}</p><p class="mut">Rates By Exchange Rate API (exchangerate-api.com)${src==='cache'?T(' | من الذاكرة المؤقتة',' | cached'):''}</p>`;
+const u=()=>{const a=parseFloat($('#ca').value),f=CC[$('#cf').value],t=CC[$('#ct').value];$('#co').textContent=isNaN(a)?'':fmt(a*R[t]/R[f])+' '+t};['ca','cf','ct'].forEach(i=>$('#'+i).oninput=$('#'+i).onchange=u);u()}
+function trV(){$('#body').innerHTML=`<div class="card" style="margin-top:12px"><span class="chip">${T('غير متاح في المعاينة','Not in the web preview')}</span><p>${T('الترجمة في التطبيق تعمل على الجهاز بدون إنترنت (ML Kit) بعد تحميل اللغة. هذه الميزة موجودة في نسخة الأندرويد فقط، ولا أعرضها هنا بشكل وهمي.','Translation in the app runs on-device (ML Kit) after a language download. It exists in the Android build only; I do not fake it here.')}</p></div>`}
+const ai=()=>({mode:localStorage.getItem('aiMode')||'off',key:localStorage.getItem('apiKey')||'',model:localStorage.getItem('model')||'gemini-flash-lite-latest',consent:localStorage.getItem('aiConsent')==='1'});
+function assistant(pre){const B=$('#body');const msgs=[];B.innerHTML=`<div id="ml" style="min-height:240px;margin-top:10px"><p class="mut">${T('جرّب: ترجم hello | طقس القاهرة | 15% من 800 | 12*(3+4)','Try: translate hello | weather Cairo | 12*(3+4)')}</p></div><div class="row"><input id="mi" placeholder="${T('اكتب طلبك','Your request')}"><button class="p" id="mb">➤</button></div>`;
+const add=(u,t)=>{$('#ml').insertAdjacentHTML('beforeend',`<div class="msg ${u?'u':'a'}">${e(t)}</div>`);msgs.push({u,t})};
+const run=async q=>{add(1,q);let m;
+if(isExpr(q)){add(0,'= '+fmt(calc(q)));return}
+if(m=q.trim().match(/^(ترجم|translate)\s+(.+)/i)){add(0,T('الترجمة غير متاحة في المعاينة، موجودة في تطبيق الأندرويد.','Translation is not in the web preview; it is in the Android app.'));return}
+if(m=q.trim().match(/^(طقس|weather)\s+(.+)/i)){add(0,T('فتحت الطقس','Opening weather'));go('weather',m[2]);return}
+const top=search(q).find(x=>x.tool);if(top&&top.s>=80&&q.trim().split(/\s+/).length<=2){add(0,T('فتحت '+tools[top.tool].ar,'Opening '+tools[top.tool].en));go(top.tool);return}
+const c=ai();if(c.mode==='off'){add(0,T('الذكاء الاصطناعي مقفول. فعّله من الإعدادات بمفتاح Gemini خاص بك. التوجيه المحلي للأدوات شغال بدونه.','AI is off. Enable it in Settings with your own Gemini key. Local tool routing works without it.'));return}
+if(!c.key){add(0,T('لم تضف المفتاح بعد. افتح الإعدادات.','No key yet. Open Settings.'));return}
+if(!c.consent){if(!confirm(T('ما تكتبه يُرسل إلى Google Gemini، وفي الخطة المجانية قد تستخدمه Google لتحسين منتجاتها. لا ترسل معلومات حساسة. موافق؟','What you write is sent to Google Gemini; on the free tier Google may use it to improve its products. Do not send sensitive info. Agree?')))return;localStorage.setItem('aiConsent','1')}
+const sys='You are the assistant inside the SUPER HUB app. Reply in the user language (Egyptian-friendly Arabic when they write Arabic). Tools: '+Object.entries(tools).map(([k,t])=>k+' = '+t.en+' / '+t.ar).join('; ')+'. If a tool fits, answer ONLY with JSON {"tool":"<id>","prefill":"","say":"<one short sentence>"}. Otherwise ONLY JSON {"tool":"","say":"<answer>"}. Be honest; never invent facts.';
+try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${c.model}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.slice(-8).map(x=>({role:x.u?'user':'model',parts:[{text:x.t}]})),generationConfig:{responseMimeType:'application/json',temperature:.3}})});
+if(!r.ok){add(0,T(`رفضت الخدمة الطلب (${r.status}). ${r.status===429?'وصلت للحد المجاني.':'تأكد من المفتاح واسم النموذج.'}`,`The service rejected the request (${r.status}).`));return}
+const j=await r.json();let t=j.candidates[0].content.parts[0].text,o;try{o=JSON.parse(t.replace(/^```json|```$/g,'').trim())}catch(x){o={say:t}}add(0,o.say||'…');if(o.tool&&tools[o.tool]&&o.tool!=='assistant'&&!tools[o.tool].na)go(o.tool,o.prefill||'')}catch(x){add(0,T('تعذر الاتصال. تأكد من الإنترنت.','Could not connect.'))}};
+const sub=()=>{const q=$('#mi').value.trim();if(!q)return;$('#mi').value='';run(q)};$('#mb').onclick=sub;$('#mi').onkeydown=ev=>{if(ev.key==='Enter')sub()};if(pre)run(pre)}
+function settings(){const B=$('#body');const c=ai();const ar=lang==='ar';
+B.innerHTML=`<h4 style="color:var(--acc)">${T('اللغة','Language')}</h4><div class="two"><button id="la" class="${ar?'p':''}">العربية</button><button id="le" class="${ar?'':'p'}">English</button></div>
+<h4 style="color:var(--acc)">${T('الذكاء الاصطناعي','Artificial intelligence')}</h4><div class="two"><button id="m0" class="${c.mode==='off'?'p':''}">${T('مقفول','Off')}</button><button id="m1" class="${c.mode==='key'?'p':''}">${T('مفتاحي','My key')}</button></div>
+${c.mode==='key'?`<input id="ak" type="password" placeholder="Gemini API key (aistudio.google.com)" value="${e(c.key)}" style="margin-top:8px"><input id="am" value="${e(c.model)}" style="margin-top:8px"><p class="mut">${T('المفتاح يُحفظ في متصفحك هذا فقط. في المعاينة لا يوجد وسيط Cloudflare بعد.','The key is stored only in this browser. No Cloudflare proxy yet in the preview.')}</p>`:''}
+<h4 style="color:var(--acc)">${T('البيانات والصلاحيات','Data and permissions')}</h4><div class="card" style="font-size:14px;line-height:1.8">${T('• لا موقع ولا كاميرا ولا ميكروفون ولا ملفات.<br>• لا إعلانات ولا تتبع ولا حسابات.<br>• يُخزَّن في متصفحك فقط: إعداداتك وآخر مدينة وأسعار العملات المخزنة.<br>• ما يخرج: اسم المدينة لـ Open-Meteo، طلب الأسعار، وطلبات الذكاء الاصطناعي بموافقتك.','• No location, camera, microphone or files.<br>• No ads, tracking or accounts.<br>• Stored in this browser only: settings, last city, cached rates.<br>• What leaves: city name to Open-Meteo, rate requests, and AI requests with your consent.')}</div>
+<button id="er" style="background:#7A2E2E;margin-top:8px">${T('مسح كل بياناتي','Erase all my data')}</button><p class="mut">SUPER HUB web preview 0.1</p>`;
+$('#la').onclick=()=>{lang='ar';localStorage.setItem('lang','ar');render()};$('#le').onclick=()=>{lang='en';localStorage.setItem('lang','en');render()};
+$('#m0').onclick=()=>{localStorage.setItem('aiMode','off');settings()};$('#m1').onclick=()=>{localStorage.setItem('aiMode','key');settings()};
+if($('#ak')){$('#ak').oninput=ev=>localStorage.setItem('apiKey',ev.target.value);$('#am').oninput=ev=>localStorage.setItem('model',ev.target.value)}
+$('#er').onclick=()=>{localStorage.clear();lang='ar';settings()}}
+render();
+</script></body></html>
